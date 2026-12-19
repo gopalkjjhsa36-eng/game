@@ -22,21 +22,23 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y \
-            git zip unzip openjdk-17-jdk autoconf libtool pkg-config \
-            zlib1g-dev libncurses-dev libtinfo6 \
-            cmake libffi-dev libssl-dev build-essential ccache
+            git zip unzip openjdk-17-jdk \
+            autoconf automake libtool pkg-config \
+            zlib1g-dev libncurses5-dev libtinfo6 \
+            cmake libffi-dev libssl-dev \
+            build-essential gettext autopoint
 
-      - name: Install Buildozer and Cython
+      - name: Install Buildozer
         run: |
-          pip install --upgrade pip
-          pip install buildozer cython==0.29.36 virtualenv
+          python -m pip install --upgrade pip
+          python -m pip install buildozer Cython==0.29.34 virtualenv
 
-      - name: Build APK with Buildozer
+      - name: Clean old build files
         run: |
-          yes | buildozer -v android debug || true
-          SDK_ROOT="$HOME/.buildozer/android/platform/android-sdk"
-          yes | "$SDK_ROOT/tools/bin/sdkmanager" --sdk_root="$SDK_ROOT" --licenses
-          "$SDK_ROOT/tools/bin/sdkmanager" --sdk_root="$SDK_ROOT" "build-tools;34.0.0"
+          rm -rf .buildozer
+
+      - name: Build APK
+        run: |
           yes | buildozer -v android debug
 
       - name: Upload APK
@@ -44,3 +46,4 @@ jobs:
         with:
           name: app-debug-apk
           path: bin/*.apk
+          if-no-files-found: error
